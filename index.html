@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bite Buddy</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f172a; color: #e2e8f0; display: flex; justify-content: center; padding: 40px 16px; margin: 0; }
+    .app-card { background: #1e293b; padding: 28px; border-radius: 20px; width: 100%; max-width: 460px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; border: 1px solid #334155; }
+    .logo-wrap { margin: 0 auto 12px auto; display: flex; flex-direction: column; align-items: center; }
+    .og-logo { width: 170px; height: auto; border-radius: 18px; box-shadow: 0 6px 18px rgba(0,0,0,0.4); }
+    h1 { color: #38bdf8; margin: 10px 0 4px 0; font-size: 28px; letter-spacing: 0.5px; }
+    select, button, input { width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px; border: none; font-size: 15px; box-sizing: border-box; }
+    select, input { background: #334155; color: white; }
+    .btn-group { display: flex; gap: 10px; }
+    button { cursor: pointer; font-weight: bold; transition: all 0.15s; }
+    .start-btn { background: linear-gradient(135deg, #38bdf8, #2563eb); color: white; font-size: 17px; padding: 14px; margin-top: 14px; box-shadow: 0 4px 14px rgba(56,189,248,0.35); }
+    .share-btn { background: #334155; color: #38bdf8; border: 1px solid #38bdf8; font-size: 14px; padding: 10px; margin-top: 6px; }
+    .veg-btn { background: #4ade80; color: #0f172a; opacity: 0.78; border: 3px solid transparent; }
+    .nonveg-btn { background: #fb7185; color: #0f172a; opacity: 0.78; border: 3px solid transparent; }
+    .veg-btn.selected-diet, .nonveg-btn.selected-diet { opacity: 1; border: 3px solid #ffffff; transform: scale(1.02); box-shadow: 0 0 14px rgba(255,255,255,0.35); }
+    .diet-disabled { opacity: 0.32 !important; cursor: not-allowed; }
+    .meal-bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; }
+    .meal-pill { width: auto; padding: 7px 11px; margin: 0; font-size: 12px; border-radius: 20px; background: #334155; color: #cbd5e1; border: 2px solid transparent; }
+    .meal-pill.active-meal { background: #38bdf8; color: #0f172a; border-color: #ffffff; }
+    .random-btn { background: #60a5fa; color: #0f172a; }
+    .back-btn { background: #334155; color: #e2e8f0; width: auto; padding: 8px 14px; font-size: 13px; margin-bottom: 12px; display: inline-block; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .mini-logo { font-weight: bold; color: #38bdf8; font-size: 16px; }
+    ul { list-style: none; padding: 0; margin-top: 14px; }
+    li { background: #334155; padding: 14px; margin: 8px 0; border-radius: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; text-align: left; }
+    li:hover { background: #475569; }
+    .badge-row { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
+    .spice-pill { font-size: 11px; background: #1e293b; color: #cbd5e1; padding: 3px 8px; border-radius: 12px; }
+    .hint { font-size: 13px; color: #94a3b8; line-height: 1.5; }
+    .screen { display: none; }
+    .active-screen { display: block; }
+    .footer { margin-top: 22px; padding-top: 12px; border-top: 1px solid #334155; font-size: 12px; color: #94a3b8; }
+    .footer a { color: #38bdf8; text-decoration: none; cursor: pointer; }
+    .footer a:hover { text-decoration: underline; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); justify-content: center; align-items: center; padding: 16px; }
+    .modal { background: #1e293b; padding: 24px; border-radius: 16px; width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto; text-align: left; box-shadow: 0 12px 32px rgba(0,0,0,0.6); border: 1px solid #334155; }
+    .modal h2 { color: #38bdf8; margin: 4px 0 6px 0; }
+    .modal h4 { margin: 14px 0 6px 0; color: #cbd5e1; }
+    .tag { display: inline-block; background: #334155; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-bottom: 8px; color: #38bdf8; }
+    .action-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    .link-btn { display: block; text-align: center; text-decoration: none; padding: 10px; border-radius: 8px; font-weight: bold; font-size: 14px; }
+    .yt-btn { background: #fb7185; color: #0f172a; }
+    .map-btn { background: #4ade80; color: #0f172a; }
+    .order-btn { background: #fbbf24; color: #0f172a; }
+    .shop-btn { background: #60a5fa; color: #0f172a; }
+    .review-item { background: #334155; padding: 10px 12px; border-radius: 8px; margin: 6px 0; font-size: 14px; }
+    .star-row { display: flex; align-items: center; gap: 6px; margin: 6px 0; }
+    .star { font-size: 26px; cursor: pointer; color: #475569; transition: color 0.15s; user-select: none; }
+    .star.active { color: #fbbf24; }
+    .avg-badge { font-size: 13px; color: #fbbf24; font-weight: bold; margin-left: 8px; }
+  </style>
+</head>
+<body>
+<div class="app-card">
+  <div id="homeScreen" class="screen active-screen">
+    <div class="logo-wrap">
+      <img src="logo.png" alt="Bite Buddy Logo" class="og-logo">
+    </div>
+    <p class="hint">Not sure what to eat? Browse 180 dishes from 6 countries with ingredients, recipes, and nearby spots.</p>
+    <button class="start-btn" onclick="goToExplore()">Start Exploring</button>
+    <button id="shareBtn" class="share-btn" onclick="shareApp()">Share with Friends</button>
+  </div>
+
+  <div id="exploreScreen" class="screen">
+    <div class="top-bar">
+      <button class="back-btn" onclick="goHome()">← Home</button>
+      <span class="mini-logo">Bite Buddy</span>
+    </div>
+    <p class="hint">Pick a country and diet, filter by meal, or hit Surprise Me.</p>
+    <select id="countrySelect" onchange="onCountryChange()">
+      <option value="all">Choose a country...</option>
+      <option value="India">🇮🇳 India</option>
+      <option value="Mexico">🇲🇽 Mexico</option>
+      <option value="Italy">🇮🇹 Italy</option>
+      <option value="Japan">🇯🇵 Japan</option>
+      <option value="USA">🇺🇸 USA</option>
+      <option value="Thailand">🇹🇭 Thailand</option>
+    </select>
+    <div class="btn-group">
+      <button id="vegBtn" class="veg-btn" onclick="showFood('veg')">🥦 Veg</button>
+      <button id="nonvegBtn" class="nonveg-btn" onclick="showFood('non-veg')">🍗 Non-Veg</button>
+    </div>
+    <div class="meal-bar" id="mealBar">
+      <button class="meal-pill active-meal" onclick="setMeal('All', this)">All</button>
+      <button class="meal-pill" onclick="setMeal('Breakfast', this)">Breakfast</button>
+      <button class="meal-pill" onclick="setMeal('Lunch', this)">Lunch</button>
+      <button class="meal-pill" onclick="setMeal('Dinner', this)">Dinner</button>
+      <button class="meal-pill" onclick="setMeal('Snack', this)">Snack</button>
+      <button class="meal-pill" onclick="setMeal('Dessert', this)">Dessert</button>
+    </div>
+    <button class="random-btn" onclick="surpriseMe()">🎲 Surprise Me!</button>
+    <ul id="foodList"></ul>
+  </div>
+
+  <div class="footer">
+    Built by <strong style="color: #cbd5e1;">Dhrone Kamal</strong> • 
+    <a id="gmailLink" target="_blank" rel="noopener noreferrer">dhronekamal12@gmail.com</a>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="dishModal" onclick="backdropClose(event)">
+  <div class="modal">
+    <button class="back-btn" onclick="closeModal()">← Back</button>
+    <h2 id="modalTitle">Dish Name</h2>
+    <span class="tag" id="modalMeta">Country • Meal</span>
+    <span class="avg-badge" id="avgRatingText">⭐ 5.0 (1 review)</span>
+    <p id="modalDesc"></p>
+    <h4>Ingredients</h4>
+    <p id="modalIngredients" class="hint"></p>
+    <h4>Cook or Order</h4>
+    <div class="action-links">
+      <a id="ytLink" class="link-btn yt-btn" target="_blank" rel="noopener noreferrer">Recipe Video</a>
+      <a id="mapLink" class="link-btn map-btn" target="_blank" rel="noopener noreferrer">Nearby Spots</a>
+      <a id="orderLink" class="link-btn order-btn" target="_blank" rel="noopener noreferrer">Order Delivery</a>
+      <a id="shopLink" class="link-btn shop-btn" target="_blank" rel="noopener noreferrer">Buy Ingredients</a>
+    </div>
+    <h4>Reviews</h4>
+    <div id="reviewsList"></div>
+    <div class="star-row" id="starPicker">
+      <span class="hint">Rate it:</span>
+      <span class="star active" onclick="setStars(1)">★</span>
+      <span class="star active" onclick="setStars(2)">★</span>
+      <span class="star active" onclick="setStars(3)">★</span>
+      <span class="star active" onclick="setStars(4)">★</span>
+      <span class="star active" onclick="setStars(5)">★</span>
+    </div>
+    <input type="text" id="reviewInput" maxlength="120" placeholder="Leave a quick review (optional)...">
+    <button class="veg-btn" style="opacity:1;" onclick="addReview()">Post Review</button>
+  </div>
+</div>
+<script>
+  const foods = {
+    India: {
+      veg: [
+        { name: "Masala Dosa", meal: "Breakfast", spice: "🌿 Mild", desc: "Crispy fermented rice-and-lentil crepe stuffed with spiced mashed potatoes and chutney.", ingredients: "Dosa batter, potatoes, mustard seeds, curry leaves, turmeric, coconut" },
+        { name: "Aloo Paratha", meal: "Breakfast", spice: "🌶️ Medium", desc: "Flaky whole-wheat flatbread stuffed with spiced mashed potatoes, served with yogurt and pickle.", ingredients: "Whole wheat flour, potatoes, cumin, green chili, cilantro, ghee, yogurt" },
+        { name: "Idli Sambar", meal: "Breakfast", spice: "🌿 Mild", desc: "Steamed fluffy rice-lentil cakes served with tangy vegetable-lentil stew and coconut chutney.", ingredients: "Idli batter, toor dal, tamarind, sambar powder, carrots, curry leaves, coconut" },
+        { name: "Chana Masala", meal: "Lunch", spice: "🌶️ Medium", desc: "Hearty chickpeas simmered in a tangy tomato, onion, cumin, and coriander gravy.", ingredients: "Chickpeas, tomatoes, onion, garlic, ginger, cumin, coriander, turmeric, garam masala" },
+        { name: "Rajma Chawal", meal: "Lunch", spice: "🌶️ Medium", desc: "Slow-cooked red kidney beans in a rich spiced tomato gravy served over steamed basmati rice.", ingredients: "Red kidney beans, basmati rice, tomatoes, onion, ginger, garlic, cumin, garam masala" },
+        { name: "Vegetable Biryani", meal: "Lunch", spice: "🌶️ Medium", desc: "Saffron basmati rice layered with spiced mixed vegetables, caramelized onions, and mint.", ingredients: "Basmati rice, cauliflower, carrots, peas, yogurt, saffron, mint, biryani masala" },
+        { name: "Palak Paneer", meal: "Dinner", spice: "🌿 Mild", desc: "Soft paneer cheese cubes simmered in a smooth, mildly spiced spinach and garlic sauce.", ingredients: "Fresh spinach, paneer, onion, tomatoes, garlic, ginger, cream, garam masala" },
+        { name: "Paneer Tikka", meal: "Dinner", spice: "🌶️ Medium", desc: "Marinated cubes of Indian cottage cheese grilled with peppers, onions, and smoky spices.", ingredients: "Paneer, yogurt, ginger-garlic paste, garam masala, bell peppers, red onion, lemon" },
+        { name: "Dal Makhani", meal: "Dinner", spice: "🌿 Mild", desc: "Creamy black lentils and kidney beans slow-simmered with butter, cream, and warm spices.", ingredients: "Whole black urad dal, kidney beans, butter, heavy cream, tomato puree, ginger, garlic" },
+        { name: "Vegetable Samosas", meal: "Snack", spice: "🌿 Mild", desc: "Crispy golden pastry triangles stuffed with spiced potatoes, green peas, and herbs.", ingredients: "Pastry dough, potatoes, green peas, cumin, coriander, garam masala, tamarind chutney" },
+        { name: "Pani Puri", meal: "Snack", spice: "🌶️ Medium", desc: "Crunchy hollow puris filled with spiced chickpeas, potatoes, and tangy mint-tamarind water.", ingredients: "Crispy puris, chickpeas, potatoes, mint, cilantro, tamarind, chaat masala" },
+        { name: "Aloo Tikki Chaat", meal: "Snack", spice: "🌶️ Medium", desc: "Crispy spiced potato patties topped with yogurt, tamarind chutney, mint sauce, and sev.", ingredients: "Potatoes, peas, cumin, Greek yogurt, tamarind chutney, mint chutney, crunchy sev" }
+      ],
+      "non-veg": [
+        { name: "Egg Bhurji & Toast", meal: "Breakfast", spice: "🌶️ Medium", desc: "Indian-style spiced scrambled eggs cooked with onions, tomatoes, turmeric, and fresh cilantro.", ingredients: "Eggs, onion, tomatoes, green chili, turmeric, cumin, cilantro, buttered toast" },
+        { name: "Keema Paratha", meal: "Breakfast", spice: "🌶️ Medium", desc: "Flaky pan-fried flatbread stuffed with savory spiced minced chicken and fresh herbs.", ingredients: "Whole wheat flour, ground chicken, onion, ginger, garlic, garam masala, ghee" },
+        { name: "Masala Egg Omelette", meal: "Breakfast", spice: "🌶️ Medium", desc: "Fluffy three-egg omelette packed with diced onions, tomatoes, green chilies, and coriander.", ingredients: "Eggs, red onion, tomato, green chili, cilantro, turmeric, butter" },
+        { name: "Chicken Biryani", meal: "Lunch", spice: "🌶️ Medium", desc: "Basmati rice layered with spiced chicken, caramelized onions, saffron, and fresh mint.", ingredients: "Basmati rice, chicken, yogurt, fried onions, mint, saffron, cardamom, biryani masala" },
+        { name: "Chicken Tikka Kathi Roll", meal: "Lunch", spice: "🌶️ Medium", desc: "Char-grilled chicken tikka wrapped in flaky paratha with mint chutney and pickled onions.", ingredients: "Chicken breast, paratha flatbread, yogurt, tandoori masala, mint chutney, red onion" },
+        { name: "Goan Fish Curry", meal: "Lunch", spice: "🌶️ Medium", desc: "Tangy coconut milk curry simmered with tender fish fillets, tamarind, and spices.", ingredients: "White fish fillets, coconut milk, tamarind paste, Kashmiri chilies, turmeric, garlic" },
+        { name: "Butter Chicken", meal: "Dinner", spice: "🌿 Mild", desc: "Tender grilled chicken simmered in a rich, creamy spiced tomato and butter sauce.", ingredients: "Chicken thighs, tomato puree, heavy cream, butter, garam masala, fenugreek leaves, garlic" },
+        { name: "Lamb Rogan Josh", meal: "Dinner", spice: "🔥 Spicy", desc: "Slow-braised tender lamb cooked in a bold Kashmiri chili, yogurt, and cardamom gravy.", ingredients: "Lamb shoulder, yogurt, Kashmiri chili, fennel powder, ginger, cardamom, cloves" },
+        { name: "Tandoori Fish", meal: "Dinner", spice: "🌶️ Medium", desc: "Flaky fish fillets coated in yogurt and tandoori spices, roasted until lightly charred.", ingredients: "Fish fillets, yogurt, Kashmiri chili powder, lemon juice, ginger, garlic, chaat masala" },
+        { name: "Chicken 65 Bites", meal: "Snack", spice: "🔥 Spicy", desc: "Crispy, bite-sized spicy fried chicken tossed with curry leaves, garlic, and red chilies.", ingredients: "Chicken breast, yogurt, Kashmiri chili, ginger-garlic paste, curry leaves, rice flour" },
+        { name: "Chicken Samosas", meal: "Snack", spice: "🌶️ Medium", desc: "Crunchy fried pastry triangles filled with savory minced chicken, onions, and warm spices.", ingredients: "Pastry sheets, ground chicken, onion, ginger, garlic, cumin, cilantro" },
+        { name: "Chicken Seekh Kebab", meal: "Snack", spice: "🌶️ Medium", desc: "Juicy skewered minced chicken kebabs seasoned with fresh mint, ginger, and garam masala.", ingredients: "Ground chicken, onion, mint, cilantro, ginger-garlic paste, garam masala" }
+      ],
+      desserts: [
+        { name: "Gulab Jamun", meal: "Dessert", desc: "Warm, soft milk-solid dumplings soaked in rose-and-cardamom sweet syrup.", ingredients: "Khoya/milk powder, flour, ghee, sugar, cardamom pods, rose water, pistachios" },
+        { name: "Rasmalai", meal: "Dessert", desc: "Soft cottage-cheese patties soaked in chilled saffron-cardamom sweet milk with almonds.", ingredients: "Paneer/chenna, whole milk, sugar, saffron strands, cardamom, sliced almonds" },
+        { name: "Jalebi", meal: "Dessert", desc: "Crispy golden spiral-shaped fried batter soaked in warm saffron-cardamom sugar syrup.", ingredients: "All-purpose flour, yogurt, saffron, sugar, cardamom, lemon juice, ghee" },
+        { name: "Saffron Rice Kheer", meal: "Dessert", desc: "Creamy saffron-cardamom rice pudding slow-cooked with milk, cashews, and golden raisins.", ingredients: "Basmati rice, whole milk, sugar, cardamom, saffron strands, cashews, raisins" },
+        { name: "Mango Shrikhand", meal: "Dessert", desc: "Thick, smooth strained yogurt dessert whipped with sweet mango puree and cardamom.", ingredients: "Greek yogurt, mango puree, powdered sugar, cardamom, pistachios" },
+        { name: "Gajar Ka Halwa", meal: "Dessert", desc: "Warm slow-cooked grated carrot pudding simmered in milk, ghee, sugar, and cashews.", ingredients: "Carrots, whole milk, ghee, sugar, cardamom powder, cashews, almonds" }
+      ]
+    },
+    Mexico: {
+      veg: [
+        { name: "Chilaquiles Verdes", meal: "Breakfast", spice: "🌶️ Medium", desc: "Crispy tortilla chips simmered in tangy green tomatillo salsa, topped with crema, queso fresco, and avocado.", ingredients: "Tortilla chips, tomatillos, jalapeño, cilantro, Mexican crema, queso fresco, avocado" },
+        { name: "Molletes", meal: "Breakfast", spice: "🌿 Mild", desc: "Toasted bolillo rolls spread with warm refried beans, melted Monterey Jack cheese, and fresh pico.", ingredients: "Bolillo rolls, refried pinto beans, Monterey Jack cheese, tomatoes, onion, cilantro" },
+        { name: "Breakfast Bean & Egg Tacos", meal: "Breakfast", spice: "🌿 Mild", desc: "Soft flour tortillas filled with fluffy scrambled eggs, seasoned black beans, and salsa.", ingredients: "Flour tortillas, eggs, black beans, cheddar cheese, pico de gallo, avocado" },
+        { name: "Bean & Cheese Burrito", meal: "Lunch", spice: "🌿 Mild", desc: "Warm flour tortilla loaded with seasoned refried pinto beans, melted cheese, and salsa.", ingredients: "Flour tortillas, pinto beans, Monterey Jack cheese, cumin, garlic powder, salsa" },
+        { name: "Veggie Quesadilla", meal: "Lunch", spice: "🌿 Mild", desc: "Crispy toasted tortilla filled with melted Oaxaca cheese, peppers, mushrooms, and corn.", ingredients: "Flour tortillas, Oaxaca cheese, bell peppers, mushrooms, black beans, cilantro" },
+        { name: "Black Bean Tostadas", meal: "Lunch", spice: "🌿 Mild", desc: "Crunchy flat corn tortillas piled with refried black beans, lettuce, avocado, and cotija.", ingredients: "Crispy tostada shells, black beans, shredded lettuce, avocado, tomato, cotija cheese" },
+        { name: "Chiles Rellenos", meal: "Dinner", spice: "🌶️ Medium", desc: "Roasted poblano peppers stuffed with melted queso fresco, dipped in fluffy egg batter and fried.", ingredients: "Poblano peppers, queso fresco, eggs, flour, tomato salsa, garlic, oregano" },
+        { name: "Black Bean Enchiladas", meal: "Dinner", spice: "🌶️ Medium", desc: "Corn tortillas rolled around spiced black beans and corn, baked under red enchilada sauce.", ingredients: "Corn tortillas, black beans, sweet corn, red enchilada sauce, cheddar cheese, cilantro" },
+        { name: "Veggie Fajita Bowl", meal: "Dinner", spice: "🌶️ Medium", desc: "Cilantro-lime rice topped with sizzling fajita bell peppers, portobello mushrooms, and guac.", ingredients: "Rice, lime, portobello mushrooms, bell peppers, onion, black beans, guacamole" },
+        { name: "Elote (Mexican Street Corn)", meal: "Snack", spice: "🌶️ Medium", desc: "Charred sweet corn coated in creamy mayo, cotija cheese, chili powder, and fresh lime.", ingredients: "Sweet corn, mayonnaise, Mexican crema, cotija cheese, chili powder, lime" },
+        { name: "Guacamole & Chips", meal: "Snack", spice: "🌿 Mild", desc: "Freshly mashed ripe avocados mixed with lime, cilantro, diced tomatoes, jalapeño, and onion.", ingredients: "Ripe avocados, lime juice, cilantro, Roma tomatoes, red onion, jalapeño, tortilla chips" },
+        { name: "Queso Fundido with Rajas", meal: "Snack", spice: "🌶️ Medium", desc: "Bubbly melted Oaxaca and Monterey Jack cheese topped with roasted poblano strips and tortillas.", ingredients: "Oaxaca cheese, Monterey Jack, poblano peppers, onion, warm flour tortillas" }
+      ],
+      "non-veg": [
+        { name: "Huevos Rancheros", meal: "Breakfast", spice: "🌶️ Medium", desc: "Sunny-side-up eggs served over warm corn tortillas with roasted tomato salsa, black beans, and avocado.", ingredients: "Eggs, corn tortillas, roasted tomatoes, jalapeño, black beans, queso fresco, avocado" },
+        { name: "Chorizo & Egg Burrito", meal: "Breakfast", spice: "🔥 Spicy", desc: "Large flour tortilla stuffed with spicy Mexican chorizo, scrambled eggs, crispy potatoes, and cheese.", ingredients: "Mexican chorizo, eggs, diced potatoes, flour tortilla, cheddar cheese, salsa" },
+        { name: "Machaca con Huevo", meal: "Breakfast", spice: "🌶️ Medium", desc: "Savory shredded spiced beef scrambled with eggs, tomatoes, onions, and warm tortillas.", ingredients: "Shredded beef, eggs, tomatoes, onion, jalapeño, flour tortillas, beans" },
+        { name: "Baja Fish Tacos", meal: "Lunch", spice: "🌶️ Medium", desc: "Crispy battered white fish tucked into warm tortillas with crunchy cabbage slaw and lime crema.", ingredients: "Cod or tilapia, flour, corn tortillas, shredded cabbage, Mexican crema, lime, chipotle" },
+        { name: "Chicken Fajita Quesadilla", meal: "Lunch", spice: "🌶️ Medium", desc: "Toasted flour tortilla loaded with grilled fajita chicken, sautéed peppers, and melted cheese.", ingredients: "Chicken breast, flour tortillas, bell peppers, onion, Monterey Jack cheese, sour cream" },
+        { name: "Carnitas Burrito Bowl", meal: "Lunch", spice: "🌶️ Medium", desc: "Slow-braised crispy pork carnitas served over cilantro-lime rice, black beans, corn, and salsa.", ingredients: "Pork carnitas, rice, lime, black beans, corn salsa, queso fresco, guacamole" },
+        { name: "Carne Asada Tacos", meal: "Dinner", spice: "🌶️ Medium", desc: "Citrus-and-garlic marinated grilled steak diced into warm corn tortillas with onion and cilantro.", ingredients: "Flank steak, orange juice, lime juice, garlic, corn tortillas, white onion, cilantro" },
+        { name: "Chicken Enchiladas", meal: "Dinner", spice: "🌶️ Medium", desc: "Shredded chicken rolled in corn tortillas, smothered in red chili sauce and melted cheese.", ingredients: "Chicken breast, corn tortillas, red enchilada sauce, queso fresco, sour cream, onion" },
+        { name: "Beef Birria Tacos", meal: "Dinner", spice: "🔥 Spicy", desc: "Slow-cooked spiced beef folded into crispy chili-dipped tortillas with melted cheese and consommé.", ingredients: "Beef chuck roast, guajillo chilies, corn tortillas, Oaxaca cheese, onion, cilantro, lime" },
+        { name: "Chicken Tinga Tostadas", meal: "Snack", spice: "🔥 Spicy", desc: "Crunchy flat corn tortillas piled with smoky chipotle-tomato shredded chicken, beans, and avocado.", ingredients: "Tostada shells, chicken breast, chipotle peppers in adobo, tomatoes, refried beans, avocado" },
+        { name: "Carne Asada Fries", meal: "Snack", spice: "🌶️ Medium", desc: "Crispy french fries loaded with grilled steak, melted nacho cheese, guacamole, and sour cream.", ingredients: "French fries, carne asada steak, cheddar cheese sauce, guacamole, sour cream, pico" },
+        { name: "Shrimp Ceviche", meal: "Snack", spice: "🌶️ Medium", desc: "Chilled lime-cured shrimp tossed with crisp cucumber, tomatoes, red onion, cilantro, and avocado.", ingredients: "Shrimp, fresh lime juice, cucumber, Roma tomatoes, red onion, cilantro, avocado" }
+      ],
+      desserts: [
+        { name: "Churros & Chocolate", meal: "Dessert", desc: "Crispy golden fried dough sticks rolled in cinnamon sugar with warm chocolate dipping sauce.", ingredients: "Flour, butter, water, eggs, cinnamon, sugar, dark Mexican chocolate, milk" },
+        { name: "Sopapillas", meal: "Dessert", desc: "Puffy golden fried pastry pillows drizzled with warm honey and dusted with cinnamon sugar.", ingredients: "Flour, baking powder, butter, warm water, honey, cinnamon sugar" },
+        { name: "Arroz con Leche", meal: "Dessert", desc: "Creamy cinnamon-and-vanilla Mexican rice pudding simmered with sweetened condensed milk.", ingredients: "White rice, whole milk, sweetened condensed milk, cinnamon stick, vanilla, raisins" },
+        { name: "Tres Leches Cake", meal: "Dessert", desc: "Soft sponge cake soaked in three milks and topped with whipped cream and strawberries.", ingredients: "Flour, eggs, evaporated milk, condensed milk, heavy cream, vanilla, strawberries" },
+        { name: "Caramel Flan", meal: "Dessert", desc: "Smooth baked vanilla egg custard topped with a glossy golden caramel glaze.", ingredients: "Eggs, sweetened condensed milk, evaporated milk, sugar, vanilla extract" },
+        { name: "Sweet Corn Cake (Pan de Elote)", meal: "Dessert", desc: "Warm sweet-corn sponge cake baked with butter, condensed milk, and a hint of cinnamon.", ingredients: "Sweet corn kernels, butter, eggs, sweetened condensed milk, flour, baking powder" }
+      ]
+    },
+    Italy: {
+      veg: [
+        { name: "Cornetto & Cappuccino", meal: "Breakfast", spice: "🌿 Mild", desc: "Flaky, lightly sweet Italian croissant pastry filled with vanilla custard or apricot jam.", ingredients: "Puff pastry dough, butter, vanilla pastry cream, powdered sugar, espresso, steamed milk" },
+        { name: "Spinach & Ricotta Frittata", meal: "Breakfast", spice: "🌿 Mild", desc: "Thick baked Italian omelette packed with creamy ricotta, wilted spinach, and Parmesan.", ingredients: "Eggs, ricotta cheese, fresh spinach, Parmigiano-Reggiano, olive oil, garlic" },
+        { name: "Caprese Avocado Bruschetta", meal: "Breakfast", spice: "🌿 Mild", desc: "Toasted rustic sourdough topped with crushed avocado, cherry tomatoes, mozzarella, and basil.", ingredients: "Sourdough bread, avocado, cherry tomatoes, fresh mozzarella, basil, balsamic glaze" },
+        { name: "Caprese Salad", meal: "Lunch", spice: "🌿 Mild", desc: "Fresh slices of ripe tomatoes and creamy mozzarella layered with sweet basil and balsamic glaze.", ingredients: "Heirloom tomatoes, fresh mozzarella, fresh basil, olive oil, balsamic vinegar, flaky salt" },
+        { name: "Margherita Pizza", meal: "Lunch", spice: "🌿 Mild", desc: "Classic thin-crust Neapolitan pizza topped with San Marzano tomatoes, mozzarella, and basil.", ingredients: "Pizza dough, San Marzano tomatoes, fresh mozzarella, fresh basil, olive oil, salt" },
+        { name: "Minestrone Soup", meal: "Lunch", spice: "🌿 Mild", desc: "Hearty Italian vegetable, bean, and small pasta soup simmered in a rich tomato-herb broth.", ingredients: "Cannellini beans, ditalini pasta, zucchini, carrots, celery, tomatoes, vegetable broth" },
+        { name: "Pesto Pasta", meal: "Dinner", spice: "🌿 Mild", desc: "Al dente pasta tossed in a vibrant basil, pine nut, garlic, Parmesan, and olive oil sauce.", ingredients: "Pasta, fresh basil, pine nuts, Parmigiano-Reggiano, garlic, extra-virgin olive oil" },
+        { name: "Mushroom Risotto", meal: "Dinner", spice: "🌿 Mild", desc: "Creamy Arborio rice slow-simmered with earthy mushrooms, vegetable broth, butter, and Parmesan.", ingredients: "Arborio rice, cremini mushrooms, vegetable broth, onion, garlic, butter, Parmesan" },
+        { name: "Eggplant Parmesan", meal: "Dinner", spice: "🌿 Mild", desc: "Crispy breaded eggplant slices baked with marinara sauce, melted mozzarella, and Parmesan.", ingredients: "Eggplant, breadcrumbs, eggs, marinara sauce, mozzarella, Parmigiano-Reggiano, basil" },
+        { name: "Tomato Bruschetta", meal: "Snack", spice: "🌿 Mild", desc: "Crispy garlic-rubbed toasted ciabatta bread topped with marinated diced tomatoes, basil, and olive oil.", ingredients: "Ciabatta bread, Roma tomatoes, garlic, fresh basil, extra-virgin olive oil, balsamic" },
+        { name: "Garlic Knots", meal: "Snack", spice: "🌿 Mild", desc: "Soft baked pizza-dough knots brushed with roasted garlic butter, parsley, and Parmesan.", ingredients: "Pizza dough, butter, fresh garlic, parsley, Parmigiano-Reggiano, marinara dip" },
+        { name: "Caprese Skewers", meal: "Snack", spice: "🌿 Mild", desc: "Bite-sized skewers of fresh mozzarella pearls, sweet cherry tomatoes, basil, and balsamic glaze.", ingredients: "Cherry tomatoes, bocconcini mozzarella, fresh basil leaves, olive oil, balsamic glaze" }
+      ],
+      "non-veg": [
+        { name: "Eggs in Purgatory", meal: "Breakfast", spice: "🌶️ Medium", desc: "Eggs poached directly in a garlicky, spiced marinara tomato sauce, served with crusty bread.", ingredients: "Eggs, crushed tomatoes, garlic, olive oil, red pepper flakes, fresh basil, crusty bread" },
+        { name: "Prosciutto & Egg Toast", meal: "Breakfast", spice: "🌿 Mild", desc: "Crusty grilled ciabatta topped with runny fried eggs, crispy prosciutto, and shaved Parmesan.", ingredients: "Ciabatta bread, eggs, prosciutto slices, Parmigiano-Reggiano, arugula, olive oil" },
+        { name: "Italian Sausage Frittata", meal: "Breakfast", spice: "🌶️ Medium", desc: "Hearty baked egg skillet loaded with crumbled Italian sausage, bell peppers, and provolone.", ingredients: "Eggs, Italian sausage, bell peppers, onion, provolone cheese, Italian herbs" },
+        { name: "Pepperoni Pizza", meal: "Lunch", spice: "🌶️ Medium", desc: "Crispy baked crust layered with savory tomato sauce, melted mozzarella, and spicy pepperoni.", ingredients: "Pizza dough, tomato sauce, shredded mozzarella, pepperoni slices, dried oregano, olive oil" },
+        { name: "Italian Sub Sandwich", meal: "Lunch", spice: "🌿 Mild", desc: "Crusty hoagie roll stacked with salami, ham, pepperoni, provolone, lettuce, and Italian dressing.", ingredients: "Italian sub roll, Genoa salami, ham, pepperoni, provolone, lettuce, tomato, vinaigrette" },
+        { name: "Chicken Caesar Wrap", meal: "Lunch", spice: "🌿 Mild", desc: "Grilled herb chicken, crisp romaine, shaved Parmesan, and creamy Caesar dressing in a warm wrap.", ingredients: "Grilled chicken breast, romaine lettuce, Parmesan, Caesar dressing, flour tortilla" },
+        { name: "Chicken Alfredo", meal: "Dinner", spice: "🌿 Mild", desc: "Pan-seared chicken breast sliced over fettuccine pasta coated in a rich Parmesan cream sauce.", ingredients: "Fettuccine pasta, chicken breast, butter, heavy cream, Parmigiano-Reggiano, garlic, pepper" },
+        { name: "Classic Meat Lasagna", meal: "Dinner", spice: "🌿 Mild", desc: "Layers of tender pasta sheets, savory beef ragù, creamy ricotta, and melted mozzarella.", ingredients: "Lasagna noodles, ground beef, ricotta cheese, mozzarella, marinara sauce, Parmesan, garlic" },
+        { name: "Shrimp Scampi", meal: "Dinner", spice: "🌶️ Medium", desc: "Succulent shrimp sautéed in garlic, butter, lemon juice, and white wine sauce tossed with linguine.", ingredients: "Linguine, large shrimp, garlic, butter, olive oil, lemon juice, parsley, red pepper flakes" },
+        { name: "Arancini (Meat Rice Balls)", meal: "Snack", spice: "🌿 Mild", desc: "Crispy golden fried risotto balls stuffed with savory beef ragù and melty mozzarella cheese.", ingredients: "Arborio rice, ground beef, mozzarella, marinara sauce, breadcrumbs, eggs, Parmesan" },
+        { name: "Italian Meatballs", meal: "Snack", spice: "🌿 Mild", desc: "Tender beef-and-pork meatballs baked in garlicky marinara sauce and topped with Parmesan.", ingredients: "Ground beef, ground pork, breadcrumbs, egg, garlic, parsley, marinara, Parmesan" },
+        { name: "Calamari Fritti", meal: "Snack", spice: "🌿 Mild", desc: "Lightly breaded crispy fried squid rings served with lemon wedges and warm marinara sauce.", ingredients: "Squid rings, flour, cornstarch, lemon wedges, marinara sauce, parsley, oil" }
+      ],
+      desserts: [
+        { name: "Tiramisu", meal: "Dessert", desc: "Classic layered Italian dessert of espresso-dipped ladyfingers, mascarpone cream, and cocoa powder.", ingredients: "Ladyfingers, espresso, mascarpone cheese, eggs, sugar, cocoa powder" },
+        { name: "Vanilla Bean Panna Cotta", meal: "Dessert", desc: "Silky chilled Italian sweet-cream pudding topped with a bright mixed-berry compote.", ingredients: "Heavy cream, whole milk, sugar, vanilla bean, gelatin, strawberries, raspberries" },
+        { name: "Pistachio Gelato", meal: "Dessert", desc: "Dense, ultra-creamy Italian-style ice cream made with roasted Sicilian pistachios.", ingredients: "Whole milk, heavy cream, egg yolks, sugar, roasted pistachio paste, crushed pistachios" },
+        { name: "Sicilian Cannoli", meal: "Dessert", desc: "Crunchy fried pastry tubes filled with sweet, creamy vanilla-ricotta and mini chocolate chips.", ingredients: "Cannoli shells, ricotta cheese, powdered sugar, vanilla extract, mini chocolate chips" },
+        { name: "Zeppole (Italian Doughnuts)", meal: "Dessert", desc: "Light, fluffy golden fried dough puffs dusted generously with powdered sugar and warm chocolate.", ingredients: "Flour, eggs, butter, milk, baking powder, powdered sugar, chocolate sauce" },
+        { name: "Affogato", meal: "Dessert", desc: "A scoop of cold, creamy vanilla gelato drowned in a shot of hot, rich Italian espresso.", ingredients: "Vanilla bean gelato, freshly brewed hot espresso, shaved dark chocolate" }
+      ]
+    },
+    Japan: {
+      veg: [
+        { name: "Tamago Kake Gohan", meal: "Breakfast", spice: "🌿 Mild", desc: "Steamed warm Japanese rice topped with a sweet rolled omelet, soy sauce, and toasted nori.", ingredients: "Japanese short-grain rice, eggs, mirin, soy sauce, sugar, nori seaweed, sesame seeds" },
+        { name: "Onigiri (Seaweed Rice Balls)", meal: "Breakfast", spice: "🌿 Mild", desc: "Hand-formed triangular rice balls stuffed with pickled plum or seasoned kelp, wrapped in nori.", ingredients: "Japanese sushi rice, nori seaweed sheets, pickled plum or kelp, sesame seeds" },
+        { name: "Miso Soup & Tofu Bowl", meal: "Breakfast", spice: "🌿 Mild", desc: "Warm savory dashi-miso broth with silky tofu cubes, wakame seaweed, and steamed rice.", ingredients: "Miso paste, silken tofu, dried wakame seaweed, scallions, steamed rice" },
+        { name: "Avocado Cucumber Roll", meal: "Lunch", spice: "🌿 Mild", desc: "Fresh sushi rice and nori seaweed rolled around creamy avocado and crisp cucumber.", ingredients: "Sushi rice, nori sheets, ripe avocado, cucumber, rice vinegar, sesame seeds" },
+        { name: "Vegetable Yakisoba", meal: "Lunch", spice: "🌿 Mild", desc: "Savory stir-fried wheat noodles tossed with cabbage, carrots, mushrooms, and tangy yakisoba sauce.", ingredients: "Yakisoba noodles, green cabbage, carrots, shiitake mushrooms, yakisoba sauce, sesame oil" },
+        { name: "Tofu Katsu Curry", meal: "Lunch", spice: "🌶️ Medium", desc: "Crispy panko-fried tofu cutlet served over steamed rice with rich Japanese curry sauce.", ingredients: "Firm tofu, panko breadcrumbs, Japanese curry roux blocks, potatoes, carrots, rice" },
+        { name: "Miso Ramen", meal: "Dinner", spice: "🌿 Mild", desc: "Savory soybean-paste broth loaded with springy noodles, sweet corn, mushrooms, and scallions.", ingredients: "Ramen noodles, miso paste, vegetable broth, sweet corn, shiitake mushrooms, scallions" },
+        { name: "Vegetable Tempura", meal: "Dinner", spice: "🌿 Mild", desc: "Crispy, light-battered sweet potato, broccoli, and bell pepper served with warm dipping sauce.", ingredients: "Sweet potato, broccoli, zucchini, tempura flour, cold water, soy sauce, mirin, dashi" },
+        { name: "Agedashi Tofu", meal: "Dinner", spice: "🌿 Mild", desc: "Lightly crispy fried silken tofu cubes served in warm savory broth with grated radish and ginger.", ingredients: "Silken tofu, potato starch, soy sauce, mirin, vegetable dashi, green onions, ginger" },
+        { name: "Edamame & Seaweed Salad", meal: "Snack", spice: "🌿 Mild", desc: "Steamed sea-salted soybeans paired with crisp marinated wakame seaweed and toasted sesame.", ingredients: "Edamame pods, sea salt, wakame seaweed, rice vinegar, sesame oil, sesame seeds" },
+        { name: "Vegetable Gyoza", meal: "Snack", spice: "🌿 Mild", desc: "Pan-fried Japanese dumplings with crispy bottoms, stuffed with cabbage, mushrooms, and garlic.", ingredients: "Gyoza wrappers, napa cabbage, shiitake mushrooms, garlic, ginger, soy sauce, sesame oil" },
+        { name: "Mitarashi Dango", meal: "Snack", spice: "🌿 Mild", desc: "Chewy skewered sweet rice dumplings glazed in a warm, glossy sweet-soy caramel sauce.", ingredients: "Glutinous rice flour, silken tofu, soy sauce, sugar, mirin, potato starch" }
+      ],
+      "non-veg": [
+        { name: "Salmon Breakfast Bento", meal: "Breakfast", spice: "🌿 Mild", desc: "Traditional Japanese morning meal of grilled salted salmon, steamed rice, miso soup, and rolled egg.", ingredients: "Salmon fillet, Japanese rice, miso paste, tofu, eggs, nori, pickled vegetables" },
+        { name: "Salmon Onigiri", meal: "Breakfast", spice: "🌿 Mild", desc: "Warm rice triangles stuffed with flaky salted grilled salmon and wrapped in crisp nori.", ingredients: "Japanese rice, cooked salmon flakes, nori seaweed, salt, sesame seeds" },
+        { name: "Japanese Souffle Pancakes", meal: "Breakfast", spice: "🌿 Mild", desc: "Ultra-fluffy, jiggly cloud-like pancakes served with whipped butter and maple syrup.", ingredients: "Eggs, milk, cake flour, sugar, baking powder, vanilla, butter, maple syrup" },
+        { name: "Salmon Nigiri", meal: "Lunch", spice: "🌿 Mild", desc: "Hand-pressed pads of seasoned sushi rice topped with fresh, buttery slices of raw salmon.", ingredients: "Sushi-grade salmon, sushi rice, rice vinegar, sugar, salt, wasabi, soy sauce" },
+        { name: "California & Spicy Tuna Rolls", meal: "Lunch", spice: "🌶️ Medium", desc: "Classic crab-and-avocado sushi rolls paired with spicy sriracha-sesame tuna rolls.", ingredients: "Sushi rice, nori, ahi tuna, sriracha mayo, imitation crab, avocado, cucumber" },
+        { name: "Chicken Katsu Don", meal: "Lunch", spice: "🌿 Mild", desc: "Crispy panko-breaded chicken cutlet simmered with egg and sweet soy-onion sauce over rice.", ingredients: "Chicken breast, panko breadcrumbs, eggs, onion, soy sauce, mirin, steamed rice" },
+        { name: "Chicken Teriyaki", meal: "Dinner", spice: "🌿 Mild", desc: "Juicy pan-seared chicken glazed in a sweet and savory soy-mirin sauce over steamed rice.", ingredients: "Chicken thighs, soy sauce, mirin, brown sugar, ginger, garlic, sesame seeds, rice" },
+        { name: "Tonkotsu Ramen", meal: "Dinner", spice: "🌿 Mild", desc: "Rich, creamy pork-bone broth served with ramen noodles, braised pork belly, and soft-boiled egg.", ingredients: "Ramen noodles, pork broth, chashu pork belly, soft-boiled egg, nori, bamboo shoots" },
+        { name: "Chicken Katsu Curry", meal: "Dinner", spice: "🌶️ Medium", desc: "Crispy panko-breaded fried chicken cutlet served over steamed rice with rich Japanese curry.", ingredients: "Chicken breast, panko breadcrumbs, egg, Japanese curry roux, potatoes, carrots, rice" },
+        { name: "Takoyaki (Octopus Balls)", meal: "Snack", spice: "🌿 Mild", desc: "Savory golden batter balls filled with tender octopus, topped with takoyaki sauce and bonito.", ingredients: "Takoyaki flour, diced octopus, dashi, green onions, takoyaki sauce, Japanese mayo, bonito" },
+        { name: "Karaage (Japanese Fried Chicken)", meal: "Snack", spice: "🌿 Mild", desc: "Bite-sized ginger-and-garlic marinated chicken thighs fried until extra crispy and juicy.", ingredients: "Chicken thighs, soy sauce, ginger, garlic, potato starch, lemon wedges, Japanese mayo" },
+        { name: "Pork Gyoza", meal: "Snack", spice: "🌿 Mild", desc: "Pan-seared Japanese potstickers filled with juicy ground pork, cabbage, garlic, and ginger.", ingredients: "Gyoza wrappers, ground pork, napa cabbage, garlic, ginger, soy sauce, sesame oil" }
+      ],
+      desserts: [
+        { name: "Strawberry Mochi", meal: "Dessert", desc: "Soft, chewy sweet rice cake wrapped around creamy red bean paste and a fresh juicy strawberry.", ingredients: "Sweet glutinous rice flour, sugar, water, sweet red bean paste, fresh strawberries" },
+        { name: "Matcha Mochi Ice Cream", meal: "Dessert", desc: "Chewy sweet rice-dough balls wrapped around creamy green-tea matcha ice cream.", ingredients: "Sweet glutinous rice flour, sugar, water, cornstarch, matcha ice cream" },
+        { name: "Dorayaki (Red Bean Pancakes)", meal: "Dessert", desc: "Fluffy honey-sweetened Japanese castella pancakes sandwiched with sweet red bean paste.", ingredients: "Flour, eggs, sugar, honey, baking powder, sweet azuki red bean paste" },
+        { name: "Taiyaki (Fish Pastry)", meal: "Dessert", desc: "Warm, crispy fish-shaped waffle pastry filled with sweet vanilla custard or Nutella.", ingredients: "Flour, baking powder, milk, egg, sugar, vanilla custard or chocolate spread" },
+        { name: "Matcha Cheesecake", meal: "Dessert", desc: "Light, airy Japanese-style baked cheesecake infused with earthy ceremonial green tea.", ingredients: "Cream cheese, eggs, milk, butter, sugar, cake flour, matcha green tea powder" },
+        { name: "Melonpan (Sweet Cookie Bun)", meal: "Dessert", desc: "Soft, fluffy sweet bread bun baked with a crisp, sugary grid-patterned cookie crust on top.", ingredients: "Bread flour, yeast, milk, butter, sugar, egg, cake flour, vanilla" }
+      ]
+    },
+    USA: {
+      veg: [
+        { name: "Blueberry Pancakes", meal: "Breakfast", spice: "🌿 Mild", desc: "Fluffy golden buttermilk pancakes studded with juicy blueberries and topped with warm maple syrup.", ingredients: "Flour, buttermilk, eggs, butter, fresh blueberries, baking powder, pure maple syrup" },
+        { name: "Avocado Toast & Poached Egg", meal: "Breakfast", spice: "🌿 Mild", desc: "Toasted multigrain bread smashed with ripe avocado, everything bagel seasoning, and runny egg.", ingredients: "Multigrain bread, ripe avocado, eggs, lemon juice, everything bagel seasoning, chili flakes" },
+        { name: "Belgian Waffles", meal: "Breakfast", spice: "🌿 Mild", desc: "Deep-pocketed crisp waffles topped with fresh strawberries, whipped cream, and warm syrup.", ingredients: "Flour, milk, eggs, melted butter, sugar, vanilla, strawberries, maple syrup" },
+        { name: "Grilled Cheese & Tomato Soup", meal: "Lunch", spice: "🌿 Mild", desc: "Golden, buttery toasted sourdough filled with melted cheddar beside creamy tomato soup.", ingredients: "Sourdough bread, butter, cheddar & American cheese, crushed tomatoes, broth, basil" },
+        { name: "Caprese & Pesto Panini", meal: "Lunch", spice: "🌿 Mild", desc: "Grilled artisan bread pressed with melted mozzarella, roasted red peppers, and basil pesto.", ingredients: "Artisan bread, mozzarella, roasted red peppers, basil pesto, olive oil" },
+        { name: "Southwest Veggie Wrap", meal: "Lunch", spice: "🌶️ Medium", desc: "Spinach tortilla filled with black beans, sweet corn, avocado, cheddar, and chipotle ranch.", ingredients: "Spinach tortilla, black beans, corn, avocado, cheddar cheese, romaine, chipotle ranch" },
+        { name: "Classic Mac & Cheese", meal: "Dinner", spice: "🌿 Mild", desc: "Elbow macaroni baked in a velvety cheddar and gruyere cheese sauce with crispy breadcrumbs.", ingredients: "Elbow macaroni, sharp cheddar, gruyere cheese, milk, butter, flour, panko breadcrumbs" },
+        { name: "Loaded Veggie Burger", meal: "Dinner", spice: "🌿 Mild", desc: "Hearty black-bean and roasted-veggie patty grilled and topped with cheddar, lettuce, and tomato.", ingredients: "Black beans, oats, bell pepper, onion, garlic, brioche bun, cheddar cheese, lettuce, tomato" },
+        { name: "Stuffed Bell Peppers", meal: "Dinner", spice: "🌿 Mild", desc: "Sweet bell peppers baked with seasoned rice, black beans, corn, salsa, and melted Monterey Jack.", ingredients: "Bell peppers, cooked rice, black beans, sweet corn, salsa, Monterey Jack cheese, cumin" },
+        { name: "Spinach Artichoke Dip", meal: "Snack", spice: "🌿 Mild", desc: "Warm, bubbly cream cheese and Parmesan dip loaded with tender spinach and artichoke hearts.", ingredients: "Spinach, artichoke hearts, cream cheese, sour cream, mozzarella, Parmesan, garlic, chips" },
+        { name: "Mozzarella Sticks", meal: "Snack", spice: "🌿 Mild", desc: "Crunchy Italian-seasoned fried cheese sticks served hot with warm marinara dipping sauce.", ingredients: "Mozzarella string cheese, breadcrumbs, flour, eggs, Italian seasoning, marinara sauce" },
+        { name: "Loaded Veggie Nachos", meal: "Snack", spice: "🌶️ Medium", desc: "Crispy tortilla chips smothered in melted cheese, black beans, jalapeños, salsa, and guac.", ingredients: "Tortilla chips, cheddar & Monterey Jack, black beans, jalapeños, salsa, guacamole" }
+      ],
+      "non-veg": [
+        { name: "Bacon, Egg & Cheese Bagel", meal: "Breakfast", spice: "🌿 Mild", desc: "Toasted everything bagel stacked with crispy smoked bacon, fluffy scrambled eggs, and melted cheddar.", ingredients: "Everything bagel, bacon, eggs, cheddar cheese, butter" },
+        { name: "Chicken & Waffles", meal: "Breakfast", spice: "🌶️ Medium", desc: "Crispy Southern fried chicken tenders served over golden waffles with spicy honey-maple syrup.", ingredients: "Chicken tenders, buttermilk, flour, waffle batter, butter, maple syrup, hot sauce" },
+        { name: "Western Denver Omelette", meal: "Breakfast", spice: "🌿 Mild", desc: "Three-egg omelette folded around diced ham, bell peppers, onions, and melted cheddar.", ingredients: "Eggs, diced ham, green bell pepper, onion, cheddar cheese, butter" },
+        { name: "Philly Cheesesteak", meal: "Lunch", spice: "🌿 Mild", desc: "Thinly sliced ribeye steak grilled with caramelized onions and melted provolone in a hoagie roll.", ingredients: "Ribeye steak, hoagie roll, provolone or Cheez Whiz, yellow onion, bell peppers, butter" },
+        { name: "Buffalo Chicken Wrap", meal: "Lunch", spice: "🔥 Spicy", desc: "Crispy spicy Buffalo chicken tenders rolled in a flour tortilla with ranch, lettuce, and cheddar.", ingredients: "Chicken tenders, Buffalo sauce, ranch dressing, romaine lettuce, cheddar, flour tortilla" },
+        { name: "Classic Club Sandwich", meal: "Lunch", spice: "🌿 Mild", desc: "Triple-decker toasted bread layered with sliced turkey, crispy bacon, lettuce, tomato, and mayo.", ingredients: "Toasted white or wheat bread, sliced turkey, bacon, lettuce, tomato, mayonnaise" },
+        { name: "Classic Smash Cheeseburger", meal: "Dinner", spice: "🌿 Mild", desc: "Crispy-edged beef patties seared on a hot griddle with melted American cheese, pickles, and sauce.", ingredients: "Ground beef, American cheese, brioche buns, dill pickles, onion, lettuce, mayo, ketchup" },
+        { name: "BBQ Baby Back Ribs", meal: "Dinner", spice: "🌶️ Medium", desc: "Slow-roasted pork ribs rubbed with smoky spices and glazed in tangy barbecue sauce.", ingredients: "Pork baby back ribs, brown sugar, smoked paprika, garlic powder, apple cider vinegar, BBQ sauce" },
+        { name: "Southern Fried Chicken", meal: "Dinner", spice: "🌶️ Medium", desc: "Buttermilk-marinated chicken fried to an ultra-crunchy golden crust with savory herbs and spices.", ingredients: "Chicken pieces, buttermilk, flour, paprika, garlic powder, cayenne, black pepper, oil" },
+        { name: "Buffalo Chicken Wings", meal: "Snack", spice: "🔥 Spicy", desc: "Crispy chicken wings tossed in spicy cayenne-butter Buffalo sauce, served with ranch or blue cheese.", ingredients: "Chicken wings, hot sauce, unsalted butter, garlic powder, celery sticks, ranch dressing" },
+        { name: "Pulled Pork Sliders", meal: "Snack", spice: "🌶️ Medium", desc: "Mini brioche buns filled with tender BBQ pulled pork, pickles, and creamy coleslaw.", ingredients: "Pulled pork, BBQ sauce, slider buns, dill pickles, coleslaw mix, mayo" },
+        { name: "Crispy Chicken Tenders", meal: "Snack", spice: "🌿 Mild", desc: "Golden hand-breaded chicken strips served with honey mustard and barbecue dipping sauces.", ingredients: "Chicken tenderloins, flour, eggs, panko breadcrumbs, honey mustard, BBQ sauce" }
+      ],
+      desserts: [
+        { name: "Warm Chocolate Chip Cookies", meal: "Dessert", desc: "Soft-centered, chewy brown-butter cookies loaded with melty semi-sweet chocolate chips.", ingredients: "Butter, brown sugar, white sugar, eggs, vanilla, flour, baking soda, chocolate chips" },
+        { name: "Classic Apple Pie", meal: "Dessert", desc: "Flaky golden double-crust pie packed with cinnamon-spiced Honeycrisp apples and vanilla ice cream.", ingredients: "Pie crust dough, Honeycrisp apples, brown sugar, cinnamon, nutmeg, butter, lemon juice" },
+        { name: "Fudge Brownie Sundae", meal: "Dessert", desc: "Warm, rich dark-chocolate brownie topped with vanilla bean ice cream, hot fudge, and whipped cream.", ingredients: "Cocoa powder, butter, sugar, eggs, flour, chocolate chips, vanilla ice cream, hot fudge" },
+        { name: "New York Berry Cheesecake", meal: "Dessert", desc: "Rich, velvety cream-cheese cake baked on a buttery graham cracker crust with fresh berries.", ingredients: "Cream cheese, sugar, eggs, sour cream, vanilla, graham crackers, butter, strawberries" },
+        { name: "Banana Split", meal: "Dessert", desc: "Fresh sliced banana cradling vanilla, chocolate, and strawberry ice cream with hot fudge and nuts.", ingredients: "Ripe banana, vanilla/chocolate/strawberry ice cream, hot fudge, pineapple, whipped cream" },
+        { name: "Key Lime Pie", meal: "Dessert", desc: "Tangy, creamy Florida Key lime custard chilled in a crisp graham cracker crust with whipped cream.", ingredients: "Key lime juice, sweetened condensed milk, egg yolks, graham cracker crust, whipped cream" }
+      ]
+    },
+    Thailand: {
+      veg: [
+        { name: "Thai Coconut Pancakes", meal: "Breakfast", spice: "🌿 Mild", desc: "Crispy-edged, creamy sweet coconut rice-flour cakes topped with sweet corn and scallions.", ingredients: "Rice flour, coconut milk, sugar, salt, sweet corn, chopped green onions" },
+        { name: "Tofu & Ginger Congee", meal: "Breakfast", spice: "🌿 Mild", desc: "Comforting warm jasmine rice porridge topped with crispy tofu, ginger strips, and scallions.", ingredients: "Jasmine rice, vegetable broth, tofu, fresh ginger, soy sauce, white pepper, scallions" },
+        { name: "Morning Mango Sticky Rice", meal: "Breakfast", spice: "🌿 Mild", desc: "Warm sweet coconut sticky rice paired with fresh sliced ripe mango and toasted sesame seeds.", ingredients: "Thai sweet sticky rice, ripe mangoes, coconut milk, sugar, salt, sesame seeds" },
+        { name: "Veggie Pad Thai", meal: "Lunch", spice: "🌿 Mild", desc: "Stir-fried rice noodles tossed with crispy tofu, bean sprouts, peanuts, lime, and tamarind sauce.", ingredients: "Flat rice noodles, firm tofu, tamarind paste, palm sugar, soy sauce, bean sprouts, peanuts, lime" },
+        { name: "Pineapple Fried Rice", meal: "Lunch", spice: "🌿 Mild", desc: "Fragrant jasmine rice stir-fried with sweet pineapple chunks, cashews, curry powder, and veggies.", ingredients: "Jasmine rice, fresh pineapple, roasted cashews, peas, carrots, yellow curry powder, soy sauce" },
+        { name: "Pad See Ew with Tofu", meal: "Lunch", spice: "🌿 Mild", desc: "Wide flat rice noodles wok-seared with sweet dark soy sauce, Chinese broccoli, and crispy tofu.", ingredients: "Wide rice noodles, firm tofu, Chinese broccoli, dark soy sauce, mushroom sauce, garlic" },
+        { name: "Green Curry with Tofu", meal: "Dinner", spice: "🔥 Spicy", desc: "Fragrant coconut milk curry simmered with green chili paste, Thai basil, bamboo shoots, and tofu.", ingredients: "Green curry paste, coconut milk, tofu, bell peppers, bamboo shoots, Thai basil, lime leaves" },
+        { name: "Panang Tofu Curry", meal: "Dinner", spice: "🌶️ Medium", desc: "Rich, slightly sweet peanut-and-red-chili coconut curry simmered with crispy tofu and lime leaves.", ingredients: "Panang curry paste, coconut milk, peanut butter, tofu, red bell pepper, lime leaves" },
+        { name: "Thai Basil Tofu Stir-Fry", meal: "Dinner", spice: "🔥 Spicy", desc: "Golden tofu cubes stir-fried with garlic, Thai chilies, green beans, and aromatic holy basil.", ingredients: "Firm tofu, Thai holy basil, garlic, chilies, green beans, soy sauce, jasmine rice" },
+        { name: "Crispy Thai Spring Rolls", meal: "Snack", spice: "🌿 Mild", desc: "Golden-fried crunchy rolls stuffed with glass noodles, shredded cabbage, carrots, and mushrooms.", ingredients: "Spring roll wrappers, glass noodles, cabbage, carrots, shiitake mushrooms, sweet chili sauce" },
+        { name: "Fresh Veggie Summer Rolls", meal: "Snack", spice: "🌿 Mild", desc: "Chilled rice-paper rolls packed with vermicelli noodles, mint, cucumber, carrots, and peanut dip.", ingredients: "Rice paper wrappers, vermicelli noodles, cucumber, carrots, fresh mint, peanut sauce" },
+        { name: "Crispy Thai Corn Fritters", meal: "Snack", spice: "🌶️ Medium", desc: "Golden fried sweet corn patties seasoned with red curry paste and lime leaves, with chili dip.", ingredients: "Sweet corn, red curry paste, rice flour, kaffir lime leaves, Thai sweet chili sauce" }
+      ],
+      "non-veg": [
+        { name: "Jok (Thai Ginger Rice Porridge)", meal: "Breakfast", spice: "🌿 Mild", desc: "Warm, comforting jasmine rice porridge topped with seasoned pork meatballs, soft egg, and ginger.", ingredients: "Jasmine rice, ground pork, chicken broth, fresh ginger, egg, green onions, white pepper" },
+        { name: "Kai Jeow (Thai Omelette & Rice)", meal: "Breakfast", spice: "🌿 Mild", desc: "Crispy-edged, fluffy fish-sauce seasoned omelette served hot over jasmine rice with sriracha.", ingredients: "Eggs, fish sauce, lime juice, vegetable oil, steamed jasmine rice, sriracha sauce" },
+        { name: "Moo Ping (Grilled Pork Skewers)", meal: "Breakfast", spice: "🌿 Mild", desc: "Sweet and savory garlic-marinated grilled pork skewers served with warm sticky rice.", ingredients: "Pork shoulder, garlic, cilantro stems, soy sauce, oyster sauce, palm sugar, sticky rice" },
+        { name: "Chicken Pad Thai", meal: "Lunch", spice: "🌿 Mild", desc: "Classic Thai stir-fried rice noodles with tender chicken, scrambled egg, peanuts, and tangy sauce.", ingredients: "Rice noodles, chicken breast, egg, tamarind paste, fish sauce, palm sugar, peanuts, green onions" },
+        { name: "Drunken Noodles (Pad Kee Mao)", meal: "Lunch", spice: "🔥 Spicy", desc: "Spicy wide rice noodles stir-fried with chicken, Thai chilies, garlic, tomatoes, and holy basil.", ingredients: "Wide rice noodles, chicken, Thai chilies, garlic, soy sauce, oyster sauce, Thai basil" },
+        { name: "Crab Fried Rice (Khao Pad Poo)", meal: "Lunch", spice: "🌿 Mild", desc: "Fragrant jasmine rice wok-tossed with sweet lump crab meat, scrambled egg, scallions, and lime.", ingredients: "Jasmine rice, lump crab meat, eggs, fish sauce, garlic, scallions, lime wedges" },
+        { name: "Red Curry Shrimp", meal: "Dinner", spice: "🔥 Spicy", desc: "Juicy shrimp simmered in rich red chili coconut curry with bell peppers and sweet basil.", ingredients: "Shrimp, Thai red curry paste, coconut milk, fish sauce, brown sugar, red bell pepper, Thai basil" },
+        { name: "Thai Basil Chicken", meal: "Dinner", spice: "🔥 Spicy", desc: "Savory minced chicken stir-fried with garlic, Thai chilies, soy sauce, and aromatic holy basil.", ingredients: "Ground chicken, Thai holy basil, garlic, chilies, oyster sauce, soy sauce, jasmine rice" },
+        { name: "Tom Yum Goong", meal: "Dinner", spice: "🔥 Spicy", desc: "Hot and sour Thai shrimp soup bursting with lemongrass, lime leaves, chili paste, and mushrooms.", ingredients: "Shrimp, lemongrass, galangal, kaffir lime leaves, Thai chilies, lime juice, fish sauce, mushrooms" },
+        { name: "Chicken Satay & Peanut Sauce", meal: "Snack", spice: "🌿 Mild", desc: "Turmeric-and-coconut marinated grilled chicken skewers served with creamy roasted peanut sauce.", ingredients: "Chicken tenders, coconut milk, curry powder, lemongrass, peanut butter, tamarind, cucumber" },
+        { name: "Crispy Shrimp Spring Rolls", meal: "Snack", spice: "🌿 Mild", desc: "Golden fried egg rolls stuffed with seasoned shrimp, glass noodles, cabbage, and sweet chili sauce.", ingredients: "Spring roll wrappers, shrimp, glass noodles, cabbage, carrots, Thai sweet chili sauce" },
+        { name: "Thai Fried Chicken Wings", meal: "Snack", spice: "🌶️ Medium", desc: "Garlic-pepper marinated crispy fried chicken wings topped with crunchy fried shallots.", ingredients: "Chicken wings, garlic, white pepper, fish sauce, rice flour, fried shallots, sweet chili sauce" }
+      ],
+      desserts: [
+        { name: "Mango Sticky Rice", meal: "Dessert", desc: "Sweet glutinous rice soaked in warm coconut cream, paired with ripe golden mango slices.", ingredients: "Sweet sticky rice, ripe mangoes, coconut milk, sugar, salt, toasted sesame seeds" },
+        { name: "Thai Coconut Ice Cream", meal: "Dessert", desc: "Creamy dairy-free coconut milk ice cream topped with roasted peanuts and sweet corn.", ingredients: "Full-fat coconut milk, sugar, pinch of salt, vanilla, roasted peanuts" },
+        { name: "Sweet Pumpkin Custard", meal: "Dessert", desc: "Silky steamed coconut-and-palm-sugar custard baked inside a tender small kabocha squash.", ingredients: "Kabocha squash, coconut milk, palm sugar, eggs, pandan leaf" },
+        { name: "Thai Fried Bananas", meal: "Dessert", desc: "Sweet ripe bananas dipped in crispy toasted-sesame coconut batter and fried golden brown.", ingredients: "Ripe bananas, rice flour, shredded coconut, sesame seeds, sugar, pinch of salt" },
+        { name: "Tub Tim Grob (Ruby Water Chestnuts)", meal: "Dessert", desc: "Crunchy ruby-red tapioca-coated water chestnuts served in chilled sweet jasmine coconut milk.", ingredients: "Water chestnuts, tapioca flour, grenadine/red syrup, coconut milk, sugar, crushed ice" },
+        { name: "Thai Tea Crème Brûlée", meal: "Dessert", desc: "Silky spiced Thai-tea custard baked in ramekins and topped with a crackly caramelized sugar crust.", ingredients: "Heavy cream, egg yolks, sugar, brewed Thai tea mix, vanilla extract" }
+      ]
+    }
+  };
+  let currentDishName = "";
+  let currentDiet = "";
+  let currentMeal = "All";
+  let selectedStars = 5;
+
+  let savedReviews = {};
+  try {
+    const stored = localStorage.getItem("biteBuddyReviews");
+    if (stored) {
+      savedReviews = JSON.parse(stored);
+    }
+  } catch (e) {
+    savedReviews = {};
+  }
+
+  function persistReviews() {
+    try {
+      localStorage.setItem("biteBuddyReviews", JSON.stringify(savedReviews));
+    } catch (e) {}
+  }
+
+  function setupGmail() {
+    const parts = ["https://", "mail.", "google.com", "/mail/?view=cm&fs=1&to=dhronekamal12@gmail.com&su=Bite%20Buddy%20Feedback"];
+    document.getElementById("gmailLink").href = parts.join("");
+  }
+  setupGmail();
+
+  function shareApp() {
+    const url = window.location.href;
+    if (navigator.share && url.startsWith("http")) {
+      navigator.share({ title: "Bite Buddy", text: "Check out Bite Buddy, a global food finder app!", url: url });
+    } else if (navigator.clipboard && url.startsWith("http")) {
+      navigator.clipboard.writeText(url);
+      const btn = document.getElementById("shareBtn");
+      btn.textContent = "Link copied!";
+      setTimeout(function() { btn.textContent = "Share with Friends"; }, 3000);
+    } else {
+      alert("Once we publish Bite Buddy on GitHub Pages, this button will copy your live website link to share with friends!");
+    }
+  }
+
+  function goToExplore() {
+    document.getElementById("homeScreen").classList.remove("active-screen");
+    document.getElementById("exploreScreen").classList.add("active-screen");
+  }
+
+  function goHome() {
+    document.getElementById("countrySelect").value = "all";
+    currentDiet = "";
+    currentMeal = "All";
+    document.querySelectorAll(".meal-pill").forEach(function(btn, idx) {
+      btn.classList.toggle("active-meal", idx === 0);
+    });
+    updateDietButtons("");
+    document.getElementById("foodList").innerHTML = "";
+
+    document.getElementById("exploreScreen").classList.remove("active-screen");
+    document.getElementById("homeScreen").classList.add("active-screen");
+  }
+
+  function updateDietButtons(diet) {
+    const vegBtn = document.getElementById("vegBtn");
+    const nonvegBtn = document.getElementById("nonvegBtn");
+    const isDessert = currentMeal === "Dessert";
+
+    vegBtn.classList.toggle("diet-disabled", isDessert);
+    nonvegBtn.classList.toggle("diet-disabled", isDessert);
+    vegBtn.classList.toggle("selected-diet", !isDessert && diet === "veg");
+    nonvegBtn.classList.toggle("selected-diet", !isDessert && diet === "non-veg");
+  }
+
+  function setMeal(meal, btnElement) {
+    currentMeal = meal;
+    document.querySelectorAll(".meal-pill").forEach(function(btn) {
+      btn.classList.remove("active-meal");
+    });
+    btnElement.classList.add("active-meal");
+    updateDietButtons(currentDiet);
+
+    const country = document.getElementById("countrySelect").value;
+    if (country === "all") {
+      if (meal === "Dessert") {
+        document.getElementById("foodList").innerHTML = "<li style='justify-content:center; cursor:default;'>Pick a country above first to see desserts.</li>";
+      }
+      return;
+    }
+
+    if (meal === "Dessert") {
+      showDesserts();
+    } else if (currentDiet) {
+      showFood(currentDiet);
+    } else {
+      document.getElementById("foodList").innerHTML = "";
+    }
+  }
+
+  function onCountryChange() {
+    const country = document.getElementById("countrySelect").value;
+    if (country === "all") {
+      currentDiet = "";
+      updateDietButtons("");
+      document.getElementById("foodList").innerHTML = "";
+    } else if (currentMeal === "Dessert") {
+      showDesserts();
+    } else if (currentDiet) {
+      showFood(currentDiet);
+    }
+  }
+
+  function setStars(count) {
+    selectedStars = count;
+    const stars = document.querySelectorAll("#starPicker .star");
+    stars.forEach(function(star, index) {
+      if (index < count) {
+        star.classList.add("active");
+      } else {
+        star.classList.remove("active");
+      }
+    });
+  }
+
+  function showDesserts() {
+    const country = document.getElementById("countrySelect").value;
+    const list = document.getElementById("foodList");
+    list.innerHTML = "";
+
+    if (country === "all") {
+      list.innerHTML = "<li style='justify-content:center; cursor:default;'>Pick a country above first.</li>";
+      return;
+    }
+
+    foods[country].desserts.forEach(function(dish) {
+      const li = document.createElement("li");
+      li.innerHTML = "<div><strong>" + dish.name + "</strong><div class='badge-row'><span class='spice-pill'>🍰 Dessert</span></div></div><span class='hint'>Details →</span>";
+      li.onclick = function() { openDish(dish, country, ""); };
+      list.appendChild(li);
+    });
+  }
+
+  function showFood(diet) {
+    if (currentMeal === "Dessert") {
+      currentMeal = "All";
+      document.querySelectorAll(".meal-pill").forEach(function(btn, idx) {
+        btn.classList.toggle("active-meal", idx === 0);
+      });
+    }
+    currentDiet = diet;
+    updateDietButtons(diet);
+    const country = document.getElementById("countrySelect").value;
+    const list = document.getElementById("foodList");
+    list.innerHTML = "";
+
+    if (country === "all") {
+      list.innerHTML = "<li style='justify-content:center; cursor:default;'>Pick a country first, or hit <strong>&nbsp;Surprise Me!&nbsp;</strong></li>";
+      return;
+    }
+
+    let items = [];
+    foods[country][diet].forEach(function(dish) {
+      if (currentMeal === "All" || dish.meal === currentMeal) {
+        items.push(dish);
+      }
+    });
+    if (currentMeal === "All") {
+      items = items.concat(foods[country].desserts);
+    }
+
+    items.forEach(function(dish) {
+      const li = document.createElement("li");
+      const spiceTag = dish.spice ? "<span class='spice-pill'>" + dish.spice + "</span>" : "";
+      li.innerHTML = "<div><strong>" + dish.name + "</strong><div class='badge-row'><span class='spice-pill'>" + dish.meal + "</span>" + spiceTag + "</div></div><span class='hint'>Details →</span>";
+      li.onclick = function() { openDish(dish, country, dish.meal === "Dessert" ? "" : diet); };
+      list.appendChild(li);
+    });
+  }
+
+  function surpriseMe() {
+    const selected = document.getElementById("countrySelect").value;
+    const countriesToSearch = selected === "all" ? Object.keys(foods) : [selected];
+    const all = [];
+
+    countriesToSearch.forEach(function(c) {
+      if (currentMeal === "Dessert") {
+        foods[c].desserts.forEach(function(d) {
+          all.push({ dish: d, country: c, diet: "" });
+        });
+      } else {
+        foods[c].veg.forEach(function(d) {
+          if (currentMeal === "All" || d.meal === currentMeal) {
+            all.push({ dish: d, country: c, diet: "veg" });
+          }
+        });
+        foods[c]["non-veg"].forEach(function(d) {
+          if (currentMeal === "All" || d.meal === currentMeal) {
+            all.push({ dish: d, country: c, diet: "non-veg" });
+          }
+        });
+        if (currentMeal === "All") {
+          foods[c].desserts.forEach(function(d) {
+            all.push({ dish: d, country: c, diet: "" });
+          });
+        }
+      }
+    });
+
+    const pick = all[Math.floor(Math.random() * all.length)];
+    openDish(pick.dish, pick.country, pick.diet);
+  }
+
+  function openDish(dish, country, diet) {
+    currentDishName = dish.name;
+    setStars(5);
+    document.getElementById("modalTitle").textContent = dish.name;
+    const metaParts = [country];
+    if (diet) { metaParts.push(diet.toUpperCase()); }
+    metaParts.push(dish.meal);
+    if (dish.spice) { metaParts.push(dish.spice); }
+    document.getElementById("modalMeta").textContent = metaParts.join(" • ");
+    document.getElementById("modalDesc").textContent = dish.desc;
+    document.getElementById("modalIngredients").textContent = dish.ingredients;
+
+    const q = encodeURIComponent(dish.name);
+    document.getElementById("ytLink").href = ["https://", "www.", "youtube.com", "/results?search_query=", q, "+recipe"].join("");
+    document.getElementById("mapLink").href = ["https://", "www.", "google.com", "/maps/search/", q, "+restaurant+near+me"].join("");
+    document.getElementById("orderLink").href = ["https://", "www.", "doordash.com", "/search/store/", q, "/"].join("");
+    document.getElementById("shopLink").href = ["https://", "www.", "instacart.com", "/store/s?k=", q, "+ingredients"].join("");
+
+    renderReviews();
+    document.getElementById("dishModal").style.display = "flex";
+  }
+
+  function closeModal() {
+    document.getElementById("dishModal").style.display = "none";
+  }
+
+  function backdropClose(event) {
+    if (event.target.id === "dishModal") { closeModal(); }
+  }
+
+  function renderReviews() {
+    const box = document.getElementById("reviewsList");
+    box.innerHTML = "";
+    const list = savedReviews[currentDishName] || [{ stars: 5, text: "Solid dish, definitely worth trying!" }];
+
+    let total = 0;
+    list.forEach(function(item) {
+      total += item.stars;
+      const div = document.createElement("div");
+      div.className = "review-item";
+      const starStr = "⭐".repeat(item.stars);
+      div.textContent = item.text ? starStr + " — " + item.text : starStr + " (" + item.stars + "/5 rating)";
+      box.appendChild(div);
+    });
+
+    const avg = (total / list.length).toFixed(1);
+    document.getElementById("avgRatingText").textContent = "⭐ " + avg + " (" + list.length + (list.length === 1 ? " review)" : " reviews)");
+  }
+
+  function addReview() {
+    const input = document.getElementById("reviewInput");
+    const text = input.value.trim();
+    if (!savedReviews[currentDishName]) {
+      savedReviews[currentDishName] = [{ stars: 5, text: "Solid dish, definitely worth trying!" }];
+    }
+    savedReviews[currentDishName].push({ stars: selectedStars, text: text });
+    persistReviews();
+    input.value = "";
+    setStars(5);
+    renderReviews();
+  }
+</script>
+</body>
+</html>
