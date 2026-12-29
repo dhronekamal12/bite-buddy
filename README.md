@@ -3,7 +3,7 @@
 A global food discovery web app featuring **180 dishes across 6 countries** (India, Mexico, Italy, Japan, USA, and Thailand) with diet toggles, meal filters, spice indicators, ingredients, recipe videos, nearby restaurant search, and persistent ratings.
 
 ### 🔗 Live App
-👉 **[Launch Bite Buddy](https://github.io)**
+👉 **[Launch Bite Buddy](https://dhronekamal12.github.io/bite-buddy/)**
 
 ### ✨ Features
 * **180 Global Dishes:** Organized across Breakfast, Lunch, Dinner, Snacks, and standalone Desserts.
