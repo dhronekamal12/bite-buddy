@@ -10,3 +10,6 @@ A global food discovery web app featuring **180 dishes across 6 countries** (Ind
 * **Smart Filtering:** Filter by country, Veg / Non-Veg diet, meal category, or hit **Surprise Me!**
 * **Actionable Dish Cards:** View ingredients, watch recipe videos, find nearby spots on Google Maps, or order delivery.
 * **Persistent Ratings:** Star ratings and reviews saved locally in the browser (`localStorage`).
+
+
+By the way this is my first app. Hope you like it!
